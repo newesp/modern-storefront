@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Container, Title, Text, Stack, Alert, Box } from '@mantine/core';
-import { IconAlertCircle } from '@tabler/icons-react';
+import { Container, Title, Text, Stack, Alert, Box, TextInput, Group } from '@mantine/core';
+import { IconAlertCircle, IconSearch } from '@tabler/icons-react';
 import type { Product } from '../types/product';
 import { getActiveProducts, getFeaturedProducts } from '../features/products/api/productsApi';
 import { FeaturedProducts } from '../features/products/components/FeaturedProducts';
 import { ProductGrid } from '../features/products/components/ProductGrid';
+import { searchProducts } from '../features/products/utils/searchProducts';
 import { LoadingScreen } from '../components/LoadingScreen';
 
 export function HomePage() {
@@ -12,6 +13,7 @@ export function HomePage() {
   const [featured, setFeatured] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
     async function loadProducts() {
@@ -34,6 +36,8 @@ export function HomePage() {
     loadProducts();
   }, []);
 
+  const filteredProducts = searchProducts(products, searchQuery);
+
   if (loading) {
     return <LoadingScreen message="Loading store products..." />;
   }
@@ -48,6 +52,17 @@ export function HomePage() {
           <Text size="lg" c="dimmed" mt="xs">
             Upgrade your workspace and everyday life with curated high-quality products.
           </Text>
+
+          <Box mt="lg" style={{ maxWidth: 500 }}>
+            <TextInput
+              size="md"
+              radius="md"
+              placeholder="Search products by name or description..."
+              leftSection={<IconSearch size={18} />}
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.currentTarget.value)}
+            />
+          </Box>
         </Box>
 
         {error && (
@@ -58,13 +73,15 @@ export function HomePage() {
 
         {!error && (
           <>
-            <FeaturedProducts products={featured} />
+            {!searchQuery.trim() && <FeaturedProducts products={featured} />}
 
             <Box>
-              <Title order={2} size="h3" fw={700} mb="lg">
-                All Products
-              </Title>
-              <ProductGrid products={products} />
+              <Group justify="space-between" align="center" mb="lg">
+                <Title order={2} size="h3" fw={700}>
+                  {searchQuery.trim() ? `Search Results (${filteredProducts.length})` : 'All Products'}
+                </Title>
+              </Group>
+              <ProductGrid products={filteredProducts} />
             </Box>
           </>
         )}
