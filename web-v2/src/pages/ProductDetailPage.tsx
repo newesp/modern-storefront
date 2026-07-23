@@ -15,17 +15,21 @@ import {
   Anchor,
   Stack,
   Alert,
+  NumberInput,
 } from '@mantine/core';
 import { IconPackage, IconArrowLeft, IconShoppingCart, IconAlertCircle } from '@tabler/icons-react';
 import { Product } from '../types/product';
 import { getProductBySlug } from '../features/products/api/productsApi';
 import { LoadingScreen } from '../components/LoadingScreen';
+import { useCart } from '../features/cart/context/CartContext';
 
 export function ProductDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [quantity, setQuantity] = useState<number>(1);
+  const { addItem } = useCart();
 
   useEffect(() => {
     async function loadProduct() {
@@ -138,13 +142,20 @@ export function ProductDetailPage() {
 
             <Box mt="xl">
               <Group gap="md">
+                <NumberInput
+                  value={quantity}
+                  onChange={(val) => setQuantity(Number(val) || 1)}
+                  min={1}
+                  max={99}
+                  size="lg"
+                  w={110}
+                />
                 <Button
                   size="lg"
                   color="blue"
                   leftSection={<IconShoppingCart size={20} />}
-                  disabled
                   style={{ flex: 1 }}
-                  title="Cart functionality will be enabled in Ticket 3"
+                  onClick={() => addItem(product, quantity)}
                 >
                   Add to Cart
                 </Button>

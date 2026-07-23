@@ -1,13 +1,15 @@
 import { Card, Image, Text, Badge, Button, Group, Box, Stack } from '@mantine/core';
-import { IconPackage } from '@tabler/icons-react';
+import { IconPackage, IconShoppingCart } from '@tabler/icons-react';
 import { Link } from 'react-router-dom';
 import { Product } from '../../../types/product';
+import { useCart } from '../context/CartContext';
 
 interface ProductCardProps {
   product: Product;
 }
 
 export function ProductCard({ product }: ProductCardProps) {
+  const { addItem } = useCart();
   const hasImage = product.image_paths && product.image_paths.length > 0;
 
   return (
@@ -21,15 +23,6 @@ export function ProductCard({ product }: ProductCardProps) {
         display: 'flex',
         flexDirection: 'column',
         transition: 'transform 0.2s ease, box-shadow 0.2s ease',
-        cursor: 'pointer',
-      }}
-      styles={{
-        root: {
-          '&:hover': {
-            transform: 'translateY(-4px)',
-            boxShadow: '0 12px 24px rgba(0,0,0,0.08)',
-          },
-        },
       }}
     >
       <Card.Section>
@@ -51,7 +44,7 @@ export function ProductCard({ product }: ProductCardProps) {
       </Card.Section>
 
       <Stack justify="space-between" mt="md" style={{ flex: 1 }}>
-        <Box>
+        <Box component={Link} to={`/products/${product.slug}`} style={{ textDecoration: 'none', color: 'inherit' }}>
           <Group justify="space-between" align="flex-start" mb="xs">
             <Text fw={600} size="lg" lineClamp={1}>
               {product.name}
@@ -73,16 +66,28 @@ export function ProductCard({ product }: ProductCardProps) {
             NT$ {product.price.toLocaleString()}
           </Text>
 
-          <Button
-            component={Link}
-            to={`/products/${product.slug}`}
-            variant="light"
-            color="blue"
-            fullWidth
-            radius="md"
-          >
-            View Details
-          </Button>
+          <Group gap="xs">
+            <Button
+              component={Link}
+              to={`/products/${product.slug}`}
+              variant="light"
+              color="gray"
+              style={{ flex: 1 }}
+              radius="md"
+            >
+              Details
+            </Button>
+            <Button
+              variant="filled"
+              color="blue"
+              style={{ flex: 1 }}
+              radius="md"
+              leftSection={<IconShoppingCart size={16} />}
+              onClick={() => addItem(product)}
+            >
+              Add
+            </Button>
+          </Group>
         </Box>
       </Stack>
     </Card>

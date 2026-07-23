@@ -1,8 +1,11 @@
 import { Container, Group, Title, Button, Badge } from '@mantine/core';
 import { IconShoppingCart, IconStore } from '@tabler/icons-react';
 import { Link } from 'react-router-dom';
+import { useCart } from '../features/cart/context/CartContext';
 
 export function Header() {
+  const { openCart, itemCount } = useCart();
+
   return (
     <header style={{ borderBottom: '1px solid #e9ecef', backgroundColor: '#ffffff', position: 'sticky', top: 0, zIndex: 100 }}>
       <Container size="lg" h={60}>
@@ -19,13 +22,12 @@ export function Header() {
 
           <Group>
             <Button
-              variant="subtle"
-              color="gray"
+              variant="light"
+              color="blue"
               leftSection={<IconShoppingCart size={20} />}
-              disabled
-              title="Cart will be available in Ticket 3"
+              onClick={openCart}
             >
-              Cart (0)
+              Cart ({itemCount})
             </Button>
           </Group>
         </Group>
