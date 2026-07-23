@@ -1,6 +1,10 @@
-# Getting Started with Create React App
+# Modern Storefront (V2 Migration in Progress)
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+> **⚠️ MIGRATION IN PROGRESS**
+> This repository is currently undergoing a Strangler Migration from the legacy CRA frontend to a new Vite + React + Mantine stack. 
+> The new frontend application is being built in the `web-v2/` directory. The legacy CRA application remains functional in the root directory until the migration is complete.
+
+This project was initially bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
 
 ## Available Scripts
 
