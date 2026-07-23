@@ -22,11 +22,12 @@ import {
   Alert,
   Popover,
   Tabs,
+  Select,
 } from '@mantine/core';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from '@mantine/form';
 import { notifications } from '@mantine/notifications';
-import { IconPlus, IconEdit, IconUpload, IconAlertCircle, IconPackage, IconTrash, IconShoppingBag } from '@tabler/icons-react';
+import { IconPlus, IconEdit, IconUpload, IconAlertCircle, IconPackage, IconTrash, IconShoppingBag, IconSearch } from '@tabler/icons-react';
 import type { Product } from '../types/product';
 import {
   getAllProductsAdmin,
@@ -36,6 +37,7 @@ import {
   uploadProductImageAdmin,
   deleteProductAdmin,
 } from '../features/admin/api/adminProductsApi';
+import { filterProducts } from '../features/admin/utils/productFilters';
 import { LoadingScreen } from '../components/LoadingScreen';
 
 interface FormValues {
@@ -53,10 +55,14 @@ export function AdminProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
   const [modalOpen, setModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
+
+  const filteredProducts = filterProducts(products, searchQuery, statusFilter);
 
   const form = useForm<FormValues>({
     initialValues: {
@@ -278,6 +284,27 @@ export function AdminProductsPage() {
         </Alert>
       )}
 
+      <Group justify="space-between" align="center" mb="md">
+        <TextInput
+          placeholder="Search products by name or slug..."
+          leftSection={<IconSearch size={16} />}
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.currentTarget.value)}
+          style={{ flex: 1, maxWidth: 400 }}
+        />
+        <Select
+          value={statusFilter}
+          onChange={(val) => val && setStatusFilter(val)}
+          data={[
+            { value: 'all', label: 'All Statuses' },
+            { value: 'active', label: 'Active Only' },
+            { value: 'inactive', label: 'Inactive Only' },
+            { value: 'featured', label: 'Featured Only' },
+          ]}
+          w={180}
+        />
+      </Group>
+
       <Paper withBorder radius="md">
         <Table verticalSpacing="md" horizontalSpacing="md">
           <Table.Thead>
@@ -291,7 +318,7 @@ export function AdminProductsPage() {
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
-            {products.map((product) => (
+            {filteredProducts.map((product) => (
               <Table.Tr key={product.id}>
                 <Table.Td>
                   {product.image_paths?.[0] ? (

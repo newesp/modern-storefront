@@ -13,12 +13,14 @@ import {
   Stack,
   Divider,
   Tabs,
+  TextInput,
 } from '@mantine/core';
 import { useNavigate } from 'react-router-dom';
 import { notifications } from '@mantine/notifications';
-import { IconReceipt, IconAlertCircle, IconPackage, IconShoppingBag } from '@tabler/icons-react';
+import { IconReceipt, IconAlertCircle, IconPackage, IconShoppingBag, IconSearch } from '@tabler/icons-react';
 import type { Order, OrderStatus } from '../types/order';
 import { getAllOrdersAdmin, updateOrderStatusAdmin } from '../features/admin/api/adminOrdersApi';
+import { filterOrders } from '../features/admin/utils/orderFilters';
 import { LoadingScreen } from '../components/LoadingScreen';
 
 function getStatusBadge(status: OrderStatus) {
@@ -42,6 +44,10 @@ export function AdminOrdersPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+
+  const filteredOrders = filterOrders(orders, searchQuery, statusFilter);
 
   const fetchOrders = async () => {
     try {
@@ -125,8 +131,30 @@ export function AdminOrdersPage() {
         </Alert>
       )}
 
+      <Group justify="space-between" align="center" mb="md">
+        <TextInput
+          placeholder="Search orders by Order ID, User ID, or Product Name..."
+          leftSection={<IconSearch size={16} />}
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.currentTarget.value)}
+          style={{ flex: 1, maxWidth: 450 }}
+        />
+        <Select
+          value={statusFilter}
+          onChange={(val) => val && setStatusFilter(val)}
+          data={[
+            { value: 'all', label: 'All Statuses' },
+            { value: 'pending', label: 'Pending Only' },
+            { value: 'shipped', label: 'Shipped Only' },
+            { value: 'delivered', label: 'Delivered Only' },
+            { value: 'cancelled', label: 'Cancelled Only' },
+          ]}
+          w={180}
+        />
+      </Group>
+
       <Stack gap="lg">
-        {orders.map((order) => (
+        {filteredOrders.map((order) => (
           <Paper key={order.id} p="lg" radius="md" withBorder>
             <Group justify="space-between" align="flex-start" mb="sm">
               <Box>
