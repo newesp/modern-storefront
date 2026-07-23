@@ -17,7 +17,7 @@ export async function getCustomerOrders(): Promise<Order[]> {
 
 export async function cancelOrder(orderId: string): Promise<boolean> {
   const { data, error } = await supabase.rpc('cancel_my_order', {
-    p_order_id: orderId,
+    order_id: orderId,
   });
 
   if (error) {

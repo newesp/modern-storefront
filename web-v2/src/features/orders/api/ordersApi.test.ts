@@ -49,7 +49,7 @@ describe('ordersApi Seam', () => {
     const result = await cancelOrder('order-123');
 
     expect(supabase.rpc).toHaveBeenCalledWith('cancel_my_order', {
-      p_order_id: 'order-123',
+      order_id: 'order-123',
     });
     expect(result).toBe(true);
   });
