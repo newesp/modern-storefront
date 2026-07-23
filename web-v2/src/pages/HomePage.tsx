@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react';
-import { Container, Title, Text, Stack, Alert, Box, TextInput, Group } from '@mantine/core';
-import { IconAlertCircle, IconSearch } from '@tabler/icons-react';
+import { Container, Title, Text, Stack, Alert, Box, TextInput, Group, Button, Center } from '@mantine/core';
+import { IconAlertCircle, IconSearch, IconChevronDown } from '@tabler/icons-react';
 import type { Product } from '../types/product';
 import { getActiveProducts, getFeaturedProducts } from '../features/products/api/productsApi';
 import { FeaturedProducts } from '../features/products/components/FeaturedProducts';
 import { ProductGrid } from '../features/products/components/ProductGrid';
 import { searchProducts } from '../features/products/utils/searchProducts';
+import { paginateProducts } from '../features/products/utils/paginateProducts';
 import { LoadingScreen } from '../components/LoadingScreen';
+
+const PAGE_SIZE = 6;
 
 export function HomePage() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -14,6 +17,7 @@ export function HomePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const [page, setPage] = useState(1);
 
   useEffect(() => {
     async function loadProducts() {
@@ -36,7 +40,13 @@ export function HomePage() {
     loadProducts();
   }, []);
 
+  const handleSearchChange = (val: string) => {
+    setSearchQuery(val);
+    setPage(1);
+  };
+
   const filteredProducts = searchProducts(products, searchQuery);
+  const { items: visibleProducts, hasMore } = paginateProducts(filteredProducts, page, PAGE_SIZE);
 
   if (loading) {
     return <LoadingScreen message="Loading store products..." />;
@@ -60,7 +70,7 @@ export function HomePage() {
               placeholder="Search products by name or description..."
               leftSection={<IconSearch size={18} />}
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.currentTarget.value)}
+              onChange={(e) => handleSearchChange(e.currentTarget.value)}
             />
           </Box>
         </Box>
@@ -78,10 +88,28 @@ export function HomePage() {
             <Box>
               <Group justify="space-between" align="center" mb="lg">
                 <Title order={2} size="h3" fw={700}>
-                  {searchQuery.trim() ? `Search Results (${filteredProducts.length})` : 'All Products'}
+                  {searchQuery.trim()
+                    ? `Search Results (${filteredProducts.length})`
+                    : `All Products (${visibleProducts.length} of ${products.length})`}
                 </Title>
               </Group>
-              <ProductGrid products={filteredProducts} />
+
+              <ProductGrid products={visibleProducts} />
+
+              {hasMore && (
+                <Center mt="xl">
+                  <Button
+                    variant="light"
+                    color="blue"
+                    size="md"
+                    radius="md"
+                    rightSection={<IconChevronDown size={18} />}
+                    onClick={() => setPage((p) => p + 1)}
+                  >
+                    Load More Products
+                  </Button>
+                </Center>
+              )}
             </Box>
           </>
         )}
