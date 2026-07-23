@@ -14,7 +14,7 @@ export interface OrderItem {
 export interface Order {
   id: string;
   user_id: string;
-  total_amount: number;
+  total: number;
   status: OrderStatus;
   created_at: string;
   updated_at: string;

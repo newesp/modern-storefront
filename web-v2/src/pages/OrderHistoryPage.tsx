@@ -134,7 +134,7 @@ export function OrderHistoryPage() {
 
               <Group align="center">
                 <Text fw={800} size="lg" c="blue">
-                  NT$ {order.total_amount.toLocaleString()}
+                  NT$ {order.total?.toLocaleString()}
                 </Text>
 
                 {order.status === 'pending' && (

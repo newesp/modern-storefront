@@ -19,7 +19,7 @@ describe('ordersApi Seam', () => {
       {
         id: 'order-1',
         user_id: 'user-123',
-        total_amount: 1500,
+        total: 1500,
         status: 'pending',
         created_at: '2026-07-23T10:00:00Z',
         order_items: [
