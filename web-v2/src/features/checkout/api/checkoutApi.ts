@@ -1,5 +1,5 @@
 import { supabase } from '../../../lib/supabase';
-import { CartItem } from '../../../types/cart';
+import type { CartItem } from '../../../types/cart';
 
 export async function createDemoOrder(validItems: CartItem[]): Promise<string> {
   const payload = validItems.map((item) => ({

@@ -18,7 +18,7 @@ import {
   NumberInput,
 } from '@mantine/core';
 import { IconPackage, IconArrowLeft, IconShoppingCart, IconAlertCircle } from '@tabler/icons-react';
-import { Product } from '../types/product';
+import type { Product } from '../types/product';
 import { getProductBySlug } from '../features/products/api/productsApi';
 import { LoadingScreen } from '../components/LoadingScreen';
 import { useCart } from '../features/cart/context/CartContext';
@@ -95,7 +95,7 @@ export function ProductDetailPage() {
         </Text>
       </Breadcrumbs>
 
-      <Grid gutter="xl">
+      <Grid>
         <Grid.Col span={{ base: 12, md: 6 }}>
           <Paper p="md" radius="md" withBorder style={{ overflow: 'hidden' }}>
             {hasImage ? (

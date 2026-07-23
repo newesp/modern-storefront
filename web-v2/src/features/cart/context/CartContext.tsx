@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { notifications } from '@mantine/notifications';
-import { CartItem } from '../../../types/cart';
-import { Product } from '../../../types/product';
+import type { CartItem } from '../../../types/cart';
+import type { Product } from '../../../types/product';
 import { supabase } from '../../../lib/supabase';
 
 interface CartContextType {
@@ -127,7 +127,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           };
         }
 
-        let updated = { ...item, disabled: false, disabledReason: undefined };
+        let updated: CartItem = { ...item, disabled: false, disabledReason: undefined };
         if (dbProd.price !== item.price || dbProd.name !== item.name) {
           updated.price = dbProd.price;
           updated.name = dbProd.name;

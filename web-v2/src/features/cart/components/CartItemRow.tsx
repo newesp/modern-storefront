@@ -1,6 +1,6 @@
 import { Group, Text, ActionIcon, NumberInput, Box, Image, Badge, Paper, Alert } from '@mantine/core';
 import { IconTrash, IconPackage, IconAlertCircle } from '@tabler/icons-react';
-import { CartItem } from '../../../types/cart';
+import type { CartItem } from '../../../types/cart';
 
 interface CartItemRowProps {
   item: CartItem;

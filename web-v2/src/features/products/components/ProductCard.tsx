@@ -1,8 +1,8 @@
 import { Card, Image, Text, Badge, Button, Group, Box, Stack } from '@mantine/core';
 import { IconPackage, IconShoppingCart } from '@tabler/icons-react';
 import { Link } from 'react-router-dom';
-import { Product } from '../../../types/product';
-import { useCart } from '../context/CartContext';
+import type { Product } from '../../../types/product';
+import { useCart } from '../../cart/context/CartContext';
 
 interface ProductCardProps {
   product: Product;

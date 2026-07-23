@@ -1,6 +1,6 @@
 import { SimpleGrid, Text, Center, Stack } from '@mantine/core';
 import { IconPackageOff } from '@tabler/icons-react';
-import { Product } from '../../../types/product';
+import type { Product } from '../../../types/product';
 import { ProductCard } from './ProductCard';
 
 interface ProductGridProps {

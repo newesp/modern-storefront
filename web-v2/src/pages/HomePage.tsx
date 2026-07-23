@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Container, Title, Text, Stack, Alert, Box } from '@mantine/core';
 import { IconAlertCircle } from '@tabler/icons-react';
-import { Product } from '../types/product';
+import type { Product } from '../types/product';
 import { getActiveProducts, getFeaturedProducts } from '../features/products/api/productsApi';
 import { FeaturedProducts } from '../features/products/components/FeaturedProducts';
 import { ProductGrid } from '../features/products/components/ProductGrid';

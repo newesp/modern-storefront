@@ -1,5 +1,5 @@
 import { supabase } from '../../../lib/supabase';
-import { Product } from '../../../types/product';
+import type { Product } from '../../../types/product';
 
 export async function getActiveProducts(): Promise<Product[]> {
   const { data, error } = await supabase
