@@ -53,7 +53,7 @@ export function UserMenu() {
         {isAdmin && (
           <Menu.Item
             component={Link}
-            to="/admin"
+            to="/admin/products"
             leftSection={<IconShieldCheck size={16} color="#e03131" />}
           >
             Admin Dashboard

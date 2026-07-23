@@ -4,6 +4,8 @@ import { HomePage } from '../pages/HomePage';
 import { ProductDetailPage } from '../pages/ProductDetailPage';
 import { OrderSuccessPage } from '../pages/OrderSuccessPage';
 import { OrderHistoryPage } from '../pages/OrderHistoryPage';
+import { AdminProductsPage } from '../pages/AdminProductsPage';
+import { AdminRoute } from '../components/AdminRoute';
 import { NotFoundPage } from '../pages/NotFoundPage';
 
 export const router = createBrowserRouter([
@@ -26,6 +28,16 @@ export const router = createBrowserRouter([
       {
         path: 'orders/success/:orderId',
         element: <OrderSuccessPage />,
+      },
+      {
+        path: 'admin',
+        element: <AdminRoute />,
+        children: [
+          {
+            path: 'products',
+            element: <AdminProductsPage />,
+          },
+        ],
       },
       {
         path: '*',
