@@ -2,6 +2,7 @@ import { Container, Group, Title, Button, Badge } from '@mantine/core';
 import { IconShoppingCart, IconStore } from '@tabler/icons-react';
 import { Link } from 'react-router-dom';
 import { useCart } from '../features/cart/context/CartContext';
+import { UserMenu } from '../features/auth/components/UserMenu';
 
 export function Header() {
   const { openCart, itemCount } = useCart();
@@ -20,7 +21,7 @@ export function Header() {
             </Badge>
           </Group>
 
-          <Group>
+          <Group gap="md">
             <Button
               variant="light"
               color="blue"
@@ -29,6 +30,7 @@ export function Header() {
             >
               Cart ({itemCount})
             </Button>
+            <UserMenu />
           </Group>
         </Group>
       </Container>

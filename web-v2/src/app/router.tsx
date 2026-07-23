@@ -2,6 +2,7 @@ import { createBrowserRouter } from 'react-router-dom';
 import { MainLayout } from '../layouts/MainLayout';
 import { HomePage } from '../pages/HomePage';
 import { ProductDetailPage } from '../pages/ProductDetailPage';
+import { OrderSuccessPage } from '../pages/OrderSuccessPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 
 export const router = createBrowserRouter([
@@ -16,6 +17,10 @@ export const router = createBrowserRouter([
       {
         path: 'products/:slug',
         element: <ProductDetailPage />,
+      },
+      {
+        path: 'orders/success/:orderId',
+        element: <OrderSuccessPage />,
       },
       {
         path: '*',
