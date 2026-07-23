@@ -99,3 +99,15 @@ export async function uploadProductImageAdmin(file: File): Promise<string> {
 
   return data.publicUrl;
 }
+
+export async function deleteProductAdmin(id: string): Promise<void> {
+  const { error } = await supabase
+    .from('products')
+    .delete()
+    .eq('id', id);
+
+  if (error) {
+    console.error('Error deleting product:', error);
+    throw new Error(error.message);
+  }
+}

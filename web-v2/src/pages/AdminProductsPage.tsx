@@ -20,10 +20,11 @@ import {
   Paper,
   Box,
   Alert,
+  Popover,
 } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { notifications } from '@mantine/notifications';
-import { IconPlus, IconEdit, IconUpload, IconAlertCircle, IconPackage } from '@tabler/icons-react';
+import { IconPlus, IconEdit, IconUpload, IconAlertCircle, IconPackage, IconTrash } from '@tabler/icons-react';
 import type { Product } from '../types/product';
 import {
   getAllProductsAdmin,
@@ -31,6 +32,7 @@ import {
   updateProductAdmin,
   toggleProductActiveAdmin,
   uploadProductImageAdmin,
+  deleteProductAdmin,
 } from '../features/admin/api/adminProductsApi';
 import { LoadingScreen } from '../components/LoadingScreen';
 
@@ -206,6 +208,24 @@ export function AdminProductsPage() {
     }
   };
 
+  const handleDeleteProduct = async (product: Product) => {
+    try {
+      await deleteProductAdmin(product.id);
+      setProducts((prev) => prev.filter((p) => p.id !== product.id));
+      notifications.show({
+        title: 'Product Deleted',
+        message: `${product.name} has been deleted.`,
+        color: 'red',
+      });
+    } catch (err: any) {
+      notifications.show({
+        title: 'Delete Failed',
+        message: err.message || 'Failed to delete product.',
+        color: 'red',
+      });
+    }
+  };
+
   if (loading) {
     return <LoadingScreen message="Loading admin products management..." />;
   }
@@ -311,13 +331,36 @@ export function AdminProductsPage() {
                   />
                 </Table.Td>
                 <Table.Td style={{ textAlign: 'right' }}>
-                  <ActionIcon
-                    variant="subtle"
-                    color="blue"
-                    onClick={() => handleOpenEditModal(product)}
-                  >
-                    <IconEdit size={18} />
-                  </ActionIcon>
+                  <Group gap="xs" justify="flex-end">
+                    <ActionIcon
+                      variant="subtle"
+                      color="blue"
+                      onClick={() => handleOpenEditModal(product)}
+                    >
+                      <IconEdit size={18} />
+                    </ActionIcon>
+
+                    <Popover width={220} position="bottom-end" withArrow shadow="md">
+                      <Popover.Target>
+                        <ActionIcon variant="subtle" color="red">
+                          <IconTrash size={18} />
+                        </ActionIcon>
+                      </Popover.Target>
+                      <Popover.Dropdown>
+                        <Text size="xs" fw={500} mb="xs">
+                          Delete "{product.name}"?
+                        </Text>
+                        <Button
+                          size="xs"
+                          color="red"
+                          fullWidth
+                          onClick={() => handleDeleteProduct(product)}
+                        >
+                          Confirm Delete
+                        </Button>
+                      </Popover.Dropdown>
+                    </Popover>
+                  </Group>
                 </Table.Td>
               </Table.Tr>
             ))}

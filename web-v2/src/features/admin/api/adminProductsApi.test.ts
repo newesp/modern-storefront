@@ -6,6 +6,7 @@ import {
   updateProductAdmin,
   toggleProductActiveAdmin,
   uploadProductImageAdmin,
+  deleteProductAdmin,
 } from './adminProductsApi';
 
 vi.mock('../../../lib/supabase', () => ({
@@ -110,5 +111,18 @@ describe('adminProductsApi Seam', () => {
 
     expect(supabase.storage.from).toHaveBeenCalledWith('product-images');
     expect(url).toBe('http://cdn.example.com/test.jpg');
+  });
+
+  it('deleteProductAdmin should delete product by id', async () => {
+    const mockEq = vi.fn().mockResolvedValue({ error: null });
+    const mockDelete = vi.fn().mockReturnValue({ eq: mockEq });
+
+    (supabase.from as any).mockReturnValue({ delete: mockDelete });
+
+    await deleteProductAdmin('prod-1');
+
+    expect(supabase.from).toHaveBeenCalledWith('products');
+    expect(mockDelete).toHaveBeenCalled();
+    expect(mockEq).toHaveBeenCalledWith('id', 'prod-1');
   });
 });
