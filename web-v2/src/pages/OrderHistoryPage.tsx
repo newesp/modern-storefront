@@ -167,10 +167,10 @@ export function OrderHistoryPage() {
                 {order.order_items?.map((item) => (
                   <Table.Tr key={item.id}>
                     <Table.Td>{item.product_name}</Table.Td>
-                    <Table.Td style={{ textAlign: 'right' }}>NT$ {item.price.toLocaleString()}</Table.Td>
+                    <Table.Td style={{ textAlign: 'right' }}>NT$ {item.unit_price?.toLocaleString()}</Table.Td>
                     <Table.Td style={{ textAlign: 'center' }}>{item.quantity}</Table.Td>
                     <Table.Td style={{ textAlign: 'right' }}>
-                      NT$ {(item.price * item.quantity).toLocaleString()}
+                      NT$ {item.line_total?.toLocaleString()}
                     </Table.Td>
                   </Table.Tr>
                 ))}

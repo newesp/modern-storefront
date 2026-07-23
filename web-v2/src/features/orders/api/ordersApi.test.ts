@@ -23,7 +23,7 @@ describe('ordersApi Seam', () => {
         status: 'pending',
         created_at: '2026-07-23T10:00:00Z',
         order_items: [
-          { id: 'item-1', product_name: 'Ergonomic Office Chair', price: 1500, quantity: 1 },
+          { id: 'item-1', product_name: 'Ergonomic Office Chair', unit_price: 1500, quantity: 1, line_total: 1500 },
         ],
       },
     ];

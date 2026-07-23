@@ -5,8 +5,9 @@ export interface OrderItem {
   order_id: string;
   product_id: string;
   product_name: string;
-  price: number;
+  unit_price: number;
   quantity: number;
+  line_total: number;
   created_at: string;
 }
 
