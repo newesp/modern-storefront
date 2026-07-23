@@ -5,6 +5,7 @@ import { ProductDetailPage } from '../pages/ProductDetailPage';
 import { OrderSuccessPage } from '../pages/OrderSuccessPage';
 import { OrderHistoryPage } from '../pages/OrderHistoryPage';
 import { AdminProductsPage } from '../pages/AdminProductsPage';
+import { AdminOrdersPage } from '../pages/AdminOrdersPage';
 import { AdminRoute } from '../components/AdminRoute';
 import { NotFoundPage } from '../pages/NotFoundPage';
 
@@ -36,6 +37,10 @@ export const router = createBrowserRouter([
           {
             path: 'products',
             element: <AdminProductsPage />,
+          },
+          {
+            path: 'orders',
+            element: <AdminOrdersPage />,
           },
         ],
       },

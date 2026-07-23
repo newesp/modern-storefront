@@ -21,10 +21,12 @@ import {
   Box,
   Alert,
   Popover,
+  Tabs,
 } from '@mantine/core';
+import { useNavigate } from 'react-router-dom';
 import { useForm } from '@mantine/form';
 import { notifications } from '@mantine/notifications';
-import { IconPlus, IconEdit, IconUpload, IconAlertCircle, IconPackage, IconTrash } from '@tabler/icons-react';
+import { IconPlus, IconEdit, IconUpload, IconAlertCircle, IconPackage, IconTrash, IconShoppingBag } from '@tabler/icons-react';
 import type { Product } from '../types/product';
 import {
   getAllProductsAdmin,
@@ -47,6 +49,7 @@ interface FormValues {
 }
 
 export function AdminProductsPage() {
+  const navigate = useNavigate();
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -232,13 +235,13 @@ export function AdminProductsPage() {
 
   return (
     <Container size="xl" py="xl">
-      <Group justify="space-between" align="center" mb="xl">
+      <Group justify="space-between" align="center" mb="md">
         <Box>
           <Title order={1} fw={700}>
-            Product Management
+            Admin Dashboard
           </Title>
           <Text size="sm" c="dimmed">
-            Manage storefront products, inventory status, and pricing
+            Manage store inventory and product listings
           </Text>
         </Box>
         <Button
@@ -249,6 +252,25 @@ export function AdminProductsPage() {
           Add Product
         </Button>
       </Group>
+
+      <Tabs defaultValue="products" mb="xl">
+        <Tabs.List>
+          <Tabs.Tab
+            value="products"
+            leftSection={<IconPackage size={16} />}
+            onClick={() => navigate('/admin/products')}
+          >
+            Product Management
+          </Tabs.Tab>
+          <Tabs.Tab
+            value="orders"
+            leftSection={<IconShoppingBag size={16} />}
+            onClick={() => navigate('/admin/orders')}
+          >
+            Order Management
+          </Tabs.Tab>
+        </Tabs.List>
+      </Tabs>
 
       {error && (
         <Alert icon={<IconAlertCircle size={16} />} title="Error" color="red" mb="lg">
