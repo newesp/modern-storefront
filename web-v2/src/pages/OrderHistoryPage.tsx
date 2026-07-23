@@ -123,7 +123,7 @@ export function OrderHistoryPage() {
                 <Group gap="xs" align="center">
                   <IconReceipt size={20} color="#228be6" />
                   <Text fw={700} size="md">
-                    Order #{order.id.slice(0, 8)}...
+                    Order #{order.id}
                   </Text>
                   {getStatusBadge(order.status)}
                 </Group>
