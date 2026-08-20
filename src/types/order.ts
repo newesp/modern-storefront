@@ -1,4 +1,4 @@
-export type OrderStatus = 'pending' | 'processing' | 'completed' | 'cancelled';
+export type OrderStatus = 'pending' | 'processing' | 'received' | 'completed' | 'cancelled';
 
 export interface OrderItemProduct {
   is_digital: boolean;

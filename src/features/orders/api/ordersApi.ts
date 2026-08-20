@@ -28,6 +28,19 @@ export async function cancelOrder(orderId: string): Promise<boolean> {
   return data as boolean;
 }
 
+export async function confirmOrderReceived(orderId: string): Promise<boolean> {
+  const { error } = await supabase.rpc('confirm_my_order_received', {
+    order_id: orderId,
+  });
+
+  if (error) {
+    console.error('Error confirming order received:', error);
+    throw new Error(error.message);
+  }
+
+  return true;
+}
+
 export async function downloadDigitalProduct(path: string, fileName: string): Promise<void> {
   const { data, error } = await supabase.storage
     .from('product-files')

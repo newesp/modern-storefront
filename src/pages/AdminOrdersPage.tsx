@@ -3,6 +3,7 @@ import {
   Container,
   Title,
   Text,
+  Button,
   Group,
   Table,
   Select,
@@ -17,8 +18,8 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { notifications } from '@mantine/notifications';
 import { IconReceipt, IconAlertCircle, IconPackage, IconShoppingBag, IconSearch } from '@tabler/icons-react';
-import type { Order, OrderStatus } from '../types/order';
-import { getAllOrdersAdmin, updateOrderStatusAdmin } from '../features/admin/api/adminOrdersApi';
+import type { Order } from '../types/order';
+import { getAllOrdersAdmin, processOrderAdmin, completeOrderAdmin } from '../features/admin/api/adminOrdersApi';
 import { filterOrders } from '../features/orders/utils/orderFilters';
 import { LoadingScreen } from '../components/LoadingScreen';
 
@@ -52,22 +53,45 @@ export function AdminOrdersPage() {
     fetchOrders();
   }, []);
 
-  const handleStatusChange = async (orderId: string, newStatus: OrderStatus) => {
+  const handleProcessOrder = async (orderId: string) => {
     try {
       setUpdatingId(orderId);
-      await updateOrderStatusAdmin(orderId, newStatus);
+      await processOrderAdmin(orderId);
       setOrders((prev) =>
-        prev.map((o) => (o.id === orderId ? { ...o, status: newStatus } : o))
+        prev.map((o) => (o.id === orderId ? { ...o, status: 'processing' } : o))
       );
       notifications.show({
-        title: 'Status Updated',
-        message: `Order status updated to ${newStatus}.`,
+        title: 'Order Processing',
+        message: 'Order status updated to processing.',
         color: 'green',
       });
     } catch (err: any) {
       notifications.show({
-        title: 'Update Failed',
-        message: err.message || 'Failed to update order status.',
+        title: 'Action Failed',
+        message: err.message || 'Failed to process order.',
+        color: 'red',
+      });
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
+  const handleCompleteOrder = async (orderId: string) => {
+    try {
+      setUpdatingId(orderId);
+      await completeOrderAdmin(orderId);
+      setOrders((prev) =>
+        prev.map((o) => (o.id === orderId ? { ...o, status: 'completed' } : o))
+      );
+      notifications.show({
+        title: 'Order Completed',
+        message: 'Order status updated to completed.',
+        color: 'green',
+      });
+    } catch (err: any) {
+      notifications.show({
+        title: 'Action Failed',
+        message: err.message || 'Failed to complete order.',
         color: 'red',
       });
     } finally {
@@ -158,14 +182,47 @@ export function AdminOrdersPage() {
                   NT$ {order.total?.toLocaleString()}
                 </Text>
 
-                <Select
-                  size="xs"
-                  w={140}
-                  value={order.status}
-                  disabled={updatingId === order.id}
-                  data={getOrderStatusOptions()}
-                  onChange={(val) => val && handleStatusChange(order.id, val as OrderStatus)}
-                />
+                {order.status === 'pending' && (
+                  <Button
+                    size="xs"
+                    color="blue"
+                    variant="light"
+                    loading={updatingId === order.id}
+                    onClick={() => handleProcessOrder(order.id)}
+                  >
+                    Mark Processing
+                  </Button>
+                )}
+
+                {order.status === 'processing' && (
+                  <Text size="xs" c="dimmed" fs="italic">
+                    Waiting for customer confirmation
+                  </Text>
+                )}
+
+                {order.status === 'received' && (
+                  <Button
+                    size="xs"
+                    color="green"
+                    variant="light"
+                    loading={updatingId === order.id}
+                    onClick={() => handleCompleteOrder(order.id)}
+                  >
+                    Mark Completed
+                  </Button>
+                )}
+
+                {order.status === 'completed' && (
+                  <Text size="xs" c="dimmed">
+                    Completed
+                  </Text>
+                )}
+
+                {order.status === 'cancelled' && (
+                  <Text size="xs" c="dimmed">
+                    Cancelled
+                  </Text>
+                )}
               </Group>
             </Group>
 

@@ -1,5 +1,5 @@
 import { supabase } from '../../../lib/supabase';
-import type { Order, OrderStatus } from '../../../types/order';
+import type { Order } from '../../../types/order';
 
 export async function getAllOrdersAdmin(): Promise<Order[]> {
   const { data, error } = await supabase
@@ -15,17 +15,28 @@ export async function getAllOrdersAdmin(): Promise<Order[]> {
   return data as Order[];
 }
 
-export async function updateOrderStatusAdmin(
-  orderId: string,
-  status: OrderStatus
-): Promise<void> {
-  const { error } = await supabase
-    .from('orders')
-    .update({ status })
-    .eq('id', orderId);
+export async function processOrderAdmin(orderId: string): Promise<boolean> {
+  const { error } = await supabase.rpc('process_order', {
+    order_id: orderId,
+  });
 
   if (error) {
-    console.error('Error updating order status:', error);
+    console.error('Error processing order:', error);
     throw new Error(error.message);
   }
+
+  return true;
+}
+
+export async function completeOrderAdmin(orderId: string): Promise<boolean> {
+  const { error } = await supabase.rpc('complete_order', {
+    order_id: orderId,
+  });
+
+  if (error) {
+    console.error('Error completing order:', error);
+    throw new Error(error.message);
+  }
+
+  return true;
 }

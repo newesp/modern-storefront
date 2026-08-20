@@ -16,10 +16,10 @@ import {
   Select,
   Pagination,
 } from '@mantine/core';
-import { IconReceipt, IconX, IconAlertCircle, IconReceiptOff, IconDownload, IconSearch } from '@tabler/icons-react';
+import { IconReceipt, IconX, IconAlertCircle, IconReceiptOff, IconDownload, IconSearch, IconCheck } from '@tabler/icons-react';
 import { notifications } from '@mantine/notifications';
 import type { Order } from '../types/order';
-import { getCustomerOrders, cancelOrder, downloadDigitalProduct } from '../features/orders/api/ordersApi';
+import { getCustomerOrders, cancelOrder, confirmOrderReceived, downloadDigitalProduct } from '../features/orders/api/ordersApi';
 import { LoadingScreen } from '../components/LoadingScreen';
 
 import { getOrderStatusBadge, getOrderStatusOptions } from '../features/orders/utils/orderPresenter';
@@ -32,6 +32,7 @@ export function OrderHistoryPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
+  const [confirmingId, setConfirmingId] = useState<string | null>(null);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -99,6 +100,29 @@ export function OrderHistoryPage() {
       });
     } finally {
       setCancellingId(null);
+    }
+  };
+
+  const handleConfirmReceived = async (orderId: string) => {
+    try {
+      setConfirmingId(orderId);
+      await confirmOrderReceived(orderId);
+      notifications.show({
+        title: 'Receipt Confirmed',
+        message: 'Your order has been marked as received.',
+        color: 'green',
+      });
+      setOrders((prev) =>
+        prev.map((o) => (o.id === orderId ? { ...o, status: 'received' } : o))
+      );
+    } catch (err: any) {
+      notifications.show({
+        title: 'Unable to confirm receipt.',
+        message: err.message || 'Failed to confirm order receipt.',
+        color: 'red',
+      });
+    } finally {
+      setConfirmingId(null);
     }
   };
 
@@ -188,7 +212,7 @@ export function OrderHistoryPage() {
                   NT$ {order.total?.toLocaleString()}
                 </Text>
 
-                {['processing', 'completed'].includes(order.status) &&
+                {['processing', 'received', 'completed'].includes(order.status) &&
                   order.order_items?.map((item) => {
                     if (item.product?.is_digital && item.product.digital_file_path) {
                       return (
@@ -206,6 +230,19 @@ export function OrderHistoryPage() {
                     }
                     return null;
                   })}
+
+                {order.status === 'processing' && (
+                  <Button
+                    size="xs"
+                    color="teal"
+                    variant="light"
+                    leftSection={<IconCheck size={14} />}
+                    loading={confirmingId === order.id}
+                    onClick={() => handleConfirmReceived(order.id)}
+                  >
+                    Confirm Receipt
+                  </Button>
+                )}
 
                 {order.status === 'pending' && (
                   <Button

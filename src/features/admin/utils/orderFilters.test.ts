@@ -67,5 +67,18 @@ describe('orderFilters utility', () => {
 
     const cancelledOnly = filterOrders(sampleOrders, '', 'cancelled');
     expect(cancelledOnly).toHaveLength(1);
+
+    const receivedOrder: Order = {
+      id: 'order-7777-8888',
+      user_id: 'user-charlie',
+      total: 1500,
+      status: 'received',
+      created_at: '2026-07-23T11:00:00Z',
+      updated_at: '2026-07-23T11:00:00Z',
+      order_items: [],
+    };
+    const receivedOnly = filterOrders([...sampleOrders, receivedOrder], '', 'received');
+    expect(receivedOnly).toHaveLength(1);
+    expect(receivedOnly[0].id).toBe('order-7777-8888');
   });
 });

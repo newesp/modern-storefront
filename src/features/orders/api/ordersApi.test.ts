@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { supabase } from '../../../lib/supabase';
-import { getCustomerOrders, cancelOrder } from './ordersApi';
+import { getCustomerOrders, cancelOrder, confirmOrderReceived } from './ordersApi';
 
 vi.mock('../../../lib/supabase', () => ({
   supabase: {
@@ -43,7 +43,7 @@ describe('ordersApi Seam', () => {
     expect(orders).toEqual(mockData);
   });
 
-  it('cancelOrder should invoke cancel_my_order RPC with p_order_id', async () => {
+  it('cancelOrder should invoke cancel_my_order RPC with order_id', async () => {
     (supabase.rpc as any).mockResolvedValue({ data: true, error: null });
 
     const result = await cancelOrder('order-123');
@@ -52,5 +52,22 @@ describe('ordersApi Seam', () => {
       order_id: 'order-123',
     });
     expect(result).toBe(true);
+  });
+
+  it('confirmOrderReceived should invoke confirm_my_order_received RPC with order_id', async () => {
+    (supabase.rpc as any).mockResolvedValue({ data: null, error: null });
+
+    const result = await confirmOrderReceived('order-456');
+
+    expect(supabase.rpc).toHaveBeenCalledWith('confirm_my_order_received', {
+      order_id: 'order-456',
+    });
+    expect(result).toBe(true);
+  });
+
+  it('confirmOrderReceived should throw error when RPC fails', async () => {
+    (supabase.rpc as any).mockResolvedValue({ data: null, error: { message: 'ORDER_CANNOT_BE_CONFIRMED_RECEIVED' } });
+
+    await expect(confirmOrderReceived('order-invalid')).rejects.toThrow('ORDER_CANNOT_BE_CONFIRMED_RECEIVED');
   });
 });

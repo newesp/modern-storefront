@@ -21,6 +21,12 @@ describe('orderPresenter', () => {
       expect(badge.props.children).toBe('Completed');
     });
 
+    it('returns correct badge for received', () => {
+      const badge = getOrderStatusBadge('received');
+      expect(badge.props.color).toBe('cyan');
+      expect(badge.props.children).toBe('Received');
+    });
+
     it('returns correct badge for cancelled', () => {
       const badge = getOrderStatusBadge('cancelled');
       expect(badge.props.color).toBe('red');
@@ -41,6 +47,7 @@ describe('orderPresenter', () => {
       expect(options).toEqual([
         { value: 'pending', label: 'Pending' },
         { value: 'processing', label: 'Processing' },
+        { value: 'received', label: 'Received' },
         { value: 'completed', label: 'Completed' },
         { value: 'cancelled', label: 'Cancelled' }
       ]);

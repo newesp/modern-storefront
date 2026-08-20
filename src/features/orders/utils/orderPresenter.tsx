@@ -10,6 +10,8 @@ export function getOrderStatusBadge(status: OrderStatus) {
       return <Badge color="yellow" variant="light">Pending</Badge>;
     case 'processing':
       return <Badge color="blue" variant="light">Processing</Badge>;
+    case 'received':
+      return <Badge color="cyan" variant="light">Received</Badge>;
     case 'completed':
       return <Badge color="green" variant="light">Completed</Badge>;
     case 'cancelled':
@@ -26,6 +28,7 @@ export function getOrderStatusOptions() {
   return [
     { value: 'pending', label: 'Pending' },
     { value: 'processing', label: 'Processing' },
+    { value: 'received', label: 'Received' },
     { value: 'completed', label: 'Completed' },
     { value: 'cancelled', label: 'Cancelled' }
   ];

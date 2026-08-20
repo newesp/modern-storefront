@@ -60,6 +60,19 @@ describe('orderFilters utility', () => {
     const pendingOnly = filterOrders(sampleOrders, '', 'pending', undefined, now);
     expect(pendingOnly).toHaveLength(1);
     expect(pendingOnly[0].id).toBe('order-recent-1');
+
+    const receivedOrder: Order = {
+      id: 'order-received-1',
+      user_id: 'user-alice',
+      total: 1000,
+      status: 'received',
+      created_at: '2026-07-23T11:00:00Z',
+      updated_at: '2026-07-23T11:00:00Z',
+      order_items: [],
+    };
+    const receivedOnly = filterOrders([...sampleOrders, receivedOrder], '', 'received', undefined, now);
+    expect(receivedOnly).toHaveLength(1);
+    expect(receivedOnly[0].id).toBe('order-received-1');
   });
 
   it('should correctly evaluate isWithinYears', () => {

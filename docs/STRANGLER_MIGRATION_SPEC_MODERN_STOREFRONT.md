@@ -454,7 +454,7 @@ create table public.orders (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete restrict,
   status text not null default 'pending'
-    check (status in ('pending', 'processing', 'completed', 'cancelled')),
+    check (status in ('pending', 'processing', 'received', 'completed', 'cancelled')),
   total integer not null check (total >= 0),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -749,6 +749,7 @@ export type UserRole = 'customer' | 'admin';
 export type OrderStatus =
   | 'pending'
   | 'processing'
+  | 'received'
   | 'completed'
   | 'cancelled';
 

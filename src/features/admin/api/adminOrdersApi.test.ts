@@ -1,10 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { supabase } from '../../../lib/supabase';
-import { getAllOrdersAdmin, updateOrderStatusAdmin } from './adminOrdersApi';
+import { getAllOrdersAdmin, processOrderAdmin, completeOrderAdmin } from './adminOrdersApi';
 
 vi.mock('../../../lib/supabase', () => ({
   supabase: {
     from: vi.fn(),
+    rpc: vi.fn(),
   },
 }));
 
@@ -38,16 +39,37 @@ describe('adminOrdersApi Seam', () => {
     expect(result).toEqual(mockOrders);
   });
 
-  it('updateOrderStatusAdmin should update order status', async () => {
-    const mockEq = vi.fn().mockResolvedValue({ error: null });
-    const mockUpdate = vi.fn().mockReturnValue({ eq: mockEq });
+  it('processOrderAdmin should invoke process_order RPC with order_id', async () => {
+    (supabase.rpc as any).mockResolvedValue({ data: null, error: null });
 
-    (supabase.from as any).mockReturnValue({ update: mockUpdate });
+    const result = await processOrderAdmin('order-1');
 
-    await updateOrderStatusAdmin('order-1', 'completed');
+    expect(supabase.rpc).toHaveBeenCalledWith('process_order', {
+      order_id: 'order-1',
+    });
+    expect(result).toBe(true);
+  });
 
-    expect(supabase.from).toHaveBeenCalledWith('orders');
-    expect(mockUpdate).toHaveBeenCalledWith({ status: 'completed' });
-    expect(mockEq).toHaveBeenCalledWith('id', 'order-1');
+  it('processOrderAdmin should throw error when RPC fails', async () => {
+    (supabase.rpc as any).mockResolvedValue({ data: null, error: { message: 'ORDER_CANNOT_BE_PROCESSED' } });
+
+    await expect(processOrderAdmin('order-invalid')).rejects.toThrow('ORDER_CANNOT_BE_PROCESSED');
+  });
+
+  it('completeOrderAdmin should invoke complete_order RPC with order_id', async () => {
+    (supabase.rpc as any).mockResolvedValue({ data: null, error: null });
+
+    const result = await completeOrderAdmin('order-2');
+
+    expect(supabase.rpc).toHaveBeenCalledWith('complete_order', {
+      order_id: 'order-2',
+    });
+    expect(result).toBe(true);
+  });
+
+  it('completeOrderAdmin should throw error when RPC fails', async () => {
+    (supabase.rpc as any).mockResolvedValue({ data: null, error: { message: 'ORDER_CANNOT_BE_COMPLETED' } });
+
+    await expect(completeOrderAdmin('order-invalid')).rejects.toThrow('ORDER_CANNOT_BE_COMPLETED');
   });
 });
