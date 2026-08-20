@@ -753,6 +753,27 @@ export type OrderStatus =
   | 'completed'
   | 'cancelled';
 
+### 11.1 Order Lifecycle State Machine
+
+```text
+pending
+  ├─ Admin    → processing (via process_order RPC)
+  └─ Customer → cancelled  (via cancel_my_order RPC)
+
+processing
+  └─ Customer → received   (via confirm_my_order_received RPC)
+
+received
+  └─ Admin    → completed  (via complete_order RPC)
+
+completed (terminal state)
+cancelled (terminal state)
+```
+
+- `completed` 與 `cancelled` 為 terminal states，不可逆亦不可再變更。
+- 禁止任何 backward transition。
+- 所有狀態變更皆透過 Security Definer RPC 執行，禁止直接 table `UPDATE`。
+
 export interface Product {
   id: string;
   name: string;

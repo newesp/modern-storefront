@@ -20,7 +20,7 @@ import { notifications } from '@mantine/notifications';
 import { IconReceipt, IconAlertCircle, IconPackage, IconShoppingBag, IconSearch } from '@tabler/icons-react';
 import type { Order } from '../types/order';
 import { getAllOrdersAdmin, processOrderAdmin, completeOrderAdmin } from '../features/admin/api/adminOrdersApi';
-import { filterOrders } from '../features/orders/utils/orderFilters';
+import { filterOrders } from '../features/admin/utils/orderFilters';
 import { LoadingScreen } from '../components/LoadingScreen';
 
 import { getOrderStatusBadge, getOrderStatusOptions } from '../features/orders/utils/orderPresenter';
